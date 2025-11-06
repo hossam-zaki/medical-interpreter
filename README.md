@@ -51,9 +51,38 @@ To make it permanent, add this line to your `~/.zshrc` or `~/.bashrc` file.
 
 ## Usage
 
-### Streaming Mode (Recommended for Real-Time Interpretation)
+### Web Application (Recommended) 🌐
 
-Run with automatic voice detection:
+The easiest way to use the Medical Interpreter is through the web interface:
+
+1. **Start the web server:**
+```bash
+python app.py
+```
+
+2. **Open your browser:**
+   - Navigate to `http://localhost:5000`
+   - You'll see the intro page where you can select your language pair
+
+3. **Start interpreting:**
+   - Choose a language pair (English↔️Spanish, English↔️Arabic, or Spanish↔️Arabic)
+   - Click "Start Listening" to record your speech
+   - The system will automatically transcribe, translate, analyze emotions, and play back the translation
+
+**Features:**
+- 🎨 Beautiful, modern UI with animated visualizations
+- 🎤 One-click recording with visual feedback
+- 💬 Real-time text output showing transcription and translation
+- 😊 Emotion detection display
+- 🔊 Automatic audio playback of translations
+
+---
+
+### Command-Line Mode
+
+#### Streaming Mode
+
+Run with automatic voice detection via command line:
 
 ```bash
 python speech_to_text.py --stream
@@ -72,9 +101,9 @@ python speech_to_text.py --stream
 
 Perfect for live medical consultations! Just speak naturally in either language.
 
-### Single Recording Mode
+#### Single Recording Mode
 
-Run for one-time recording:
+Run for one-time recording via command line:
 
 ```bash
 python speech_to_text.py

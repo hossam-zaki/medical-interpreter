@@ -554,6 +554,7 @@ def transcribe_audio(audio_data, model, language=None):
             detected_language = result.get("language", "unknown")
         languages = [Language.ENGLISH, Language.FRENCH, Language.GERMAN, Language.SPANISH, Language.ARABIC]
         detector = LanguageDetectorBuilder.from_languages(*languages).build()
+        print(result)
         lang = detector.detect_language_of(result["text"])
         detected_language = lang.iso_code_639_1.name.lower()
         print(result)

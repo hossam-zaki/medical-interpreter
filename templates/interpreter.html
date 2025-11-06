@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Interpreter - {{ config.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="interpreter-page">
+    <div class="interpreter-container">
+        <!-- Header -->
+        <div class="interpreter-header">
+            <a href="/" class="back-button">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Back
+            </a>
+            <div class="current-language">
+                <span class="flag">{{ config.flag1 }}</span>
+                <span class="name">{{ config.name }}</span>
+                <span class="flag">{{ config.flag2 }}</span>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Ready</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Recording Section -->
+            <div class="recording-section">
+                <div class="visualizer-container">
+                    <div id="visualizer" class="visualizer">
+                        <div class="visualizer-circle circle-1"></div>
+                        <div class="visualizer-circle circle-2"></div>
+                        <div class="visualizer-circle circle-3"></div>
+                        <div class="mic-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M24 30C27.314 30 30 27.314 30 24V12C30 8.686 27.314 6 24 6C20.686 6 18 8.686 18 12V24C18 27.314 20.686 30 24 30Z" fill="currentColor"/>
+                                <path d="M33 24C33 29.514 28.514 34 23 34C17.486 34 13 29.514 13 24H10C10 30.365 14.711 35.561 20.818 36.685V42H27.182V36.685C33.289 35.561 38 30.365 38 24H35H33Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <button id="recordButton" class="record-button">
+                        <span class="button-icon">🎤</span>
+                        <span class="button-text">Start Continuous Listening</span>
+                    </button>
+                    <p class="streaming-hint">Speak naturally. The system will automatically detect when you're done speaking.</p>
+                    
+                    <div id="processingStatus" class="processing-status"></div>
+                </div>
+            </div>
+
+            <!-- Text Output Section -->
+            <div class="output-section">
+                <div class="output-pane">
+                    <div class="pane-header">
+                        <h3>
+                            <span class="icon">💬</span>
+                            Transcription
+                        </h3>
+                    </div>
+                    <div id="transcriptionOutput" class="pane-content">
+                        <p class="placeholder">Transcribed text will appear here...</p>
+                    </div>
+                </div>
+
+                <div class="output-pane">
+                    <div class="pane-header">
+                        <h3>
+                            <span class="icon">🌐</span>
+                            Translation
+                        </h3>
+                    </div>
+                    <div id="translationOutput" class="pane-content">
+                        <p class="placeholder">Translated text will appear here...</p>
+                    </div>
+                </div>
+
+                <div class="output-pane">
+                    <div class="pane-header">
+                        <h3>
+                            <span class="icon">😊</span>
+                            Detected Emotions
+                        </h3>
+                    </div>
+                    <div id="emotionsOutput" class="pane-content emotions-content">
+                        <p class="placeholder">Emotions will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio player (hidden) -->
+    <audio id="audioPlayer" style="display: none;"></audio>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        const langPairKey = "{{ lang_pair_key }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/interpreter.js') }}"></script>
+</body>
+</html>
+

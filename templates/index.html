@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Interpreter - Select Language</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="intro-page">
+    <div class="intro-container">
+        <div class="intro-header">
+            <div class="logo">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="30" cy="30" r="28" fill="#4F46E5" opacity="0.1"/>
+                    <path d="M30 15C21.716 15 15 21.716 15 30C15 38.284 21.716 45 30 45C38.284 45 45 38.284 45 30C45 21.716 38.284 15 30 15ZM30 42C23.373 42 18 36.627 18 30C18 23.373 23.373 18 30 18C36.627 18 42 23.373 42 30C42 36.627 36.627 42 30 42Z" fill="#4F46E5"/>
+                    <path d="M30 22C25.589 22 22 25.589 22 30C22 34.411 25.589 38 30 38C34.411 38 38 34.411 38 30C38 25.589 34.411 22 30 22ZM30 35C27.243 35 25 32.757 25 30C25 27.243 27.243 25 30 25C32.757 25 35 27.243 35 30C35 32.757 32.757 35 30 35Z" fill="#4F46E5"/>
+                </svg>
+            </div>
+            <h1>Medical Interpreter</h1>
+            <p class="subtitle">Real-time speech translation with emotion-guided voice synthesis</p>
+        </div>
+
+        <div class="language-selection">
+            <h2>Select Language Pair</h2>
+            <p class="selection-subtitle">Choose the languages you'd like to interpret between</p>
+            
+            <div class="language-cards">
+                {% for key, config in language_pairs.items() %}
+                <a href="/interpreter?lang_pair={{ key }}" class="language-card">
+                    <div class="card-content">
+                        <div class="flags">
+                            <span class="flag">{{ config.flag1 }}</span>
+                            <span class="arrow">↔️</span>
+                            <span class="flag">{{ config.flag2 }}</span>
+                        </div>
+                        <h3>{{ config.name }}</h3>
+                        <p>Bidirectional translation</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="start-button">Start Interpreting →</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="intro-footer">
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">🎤</span>
+                    <span>Voice Activity Detection</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🧠</span>
+                    <span>Emotion Analysis</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🔊</span>
+                    <span>Natural Speech Synthesis</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
