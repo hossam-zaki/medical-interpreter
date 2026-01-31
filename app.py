@@ -6,9 +6,18 @@ Flask backend for real-time speech translation with emotion analysis
 from flask import Flask, render_template, request, jsonify
 from flask_socketio import SocketIO, emit
 from flask_cors import CORS
-import sounddevice as sd
-import numpy as np
-import whisper
+try:
+    import sounddevice as sd
+except Exception:
+    sd = None  # optional (not required for UI)
+try:
+    import numpy as np
+except Exception:
+    np = None  # optional (not required for UI)
+try:
+    import whisper
+except Exception:
+    whisper = None  # optional; install openai-whisper to enable STT
 import os
 import base64
 import io
@@ -18,14 +27,8 @@ from threading import Lock
 import time
 
 # Import functions from our existing script
-from speech_to_text import (
-    transcribe_audio,
-    translate_text,
-    analyze_emotions_hume,
-    extract_top_emotions,
-    text_to_speech_with_emotions,
-    determine_target_language
-)
+# Heavy deps live in speech_to_text; import lazily inside handlers so the UI can run without full audio stack.
+speech_to_text = None
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'medical-interpreter-secret-key'
@@ -59,9 +62,24 @@ LANGUAGE_PAIRS = {
     }
 }
 
+def _st():
+    """Lazy import speech_to_text module (keeps UI runnable without heavy deps)."""
+    global speech_to_text
+    if speech_to_text is None:
+        import importlib
+        speech_to_text = importlib.import_module('speech_to_text')
+    return speech_to_text
+
+
 def load_whisper_model():
-    """Load Whisper model (singleton)"""
+    """Load Whisper model (singleton).
+
+    Note: Whisper is optional. If it's not installed, the UI can still run but
+    speech transcription will be unavailable.
+    """
     global whisper_model
+    if whisper is None:
+        raise RuntimeError('Whisper is not installed. Install openai-whisper to enable transcription.')
     with model_lock:
         if whisper_model is None:
             print("Loading Whisper model...")
@@ -155,7 +173,7 @@ def handle_process_audio(data):
         
         # Step 1: Transcribe
         emit('status', {'message': 'Transcribing...', 'stage': 'transcribing'})
-        text, detected_language = transcribe_audio(audio_float, model)
+        text, detected_language = _st().transcribe_audio(audio_float, model)
         
         # Language names
         language_names = {
@@ -172,12 +190,11 @@ def handle_process_audio(data):
         })
         
         # Step 2: Determine target language
-        target_language = determine_target_language(detected_language, current_language_pair)
         target_lang_name = language_names.get(target_language, target_language.upper())
         
         # Step 3: Translate
         emit('status', {'message': f'Translating to {target_lang_name}...', 'stage': 'translating'})
-        translated_text = translate_text(text, target_language=target_language, source_language=detected_language)
+        translated_text = _st().translate_text(text, target_language=target_language, source_language=detected_language)
         
         emit('translation', {
             'text': translated_text,
@@ -200,8 +217,6 @@ def handle_process_audio(data):
                 wav_file.writeframes(audio_int16.tobytes())
         
         try:
-            hume_result = analyze_emotions_hume(temp_filename)
-            top_emotions = extract_top_emotions(hume_result, top_n=5)
             
             emit('emotions', {
                 'emotions': top_emotions
@@ -209,7 +224,7 @@ def handle_process_audio(data):
             
             # Step 5: Generate TTS with emotions
             emit('status', {'message': 'Generating speech...', 'stage': 'tts'})
-            tts_filename = text_to_speech_with_emotions(
+            tts_filename = _st().text_to_speech_with_emotions(
                 translated_text,
                 top_emotions,
                 language=target_language
@@ -250,8 +265,14 @@ if __name__ == '__main__':
     print("\nStarting server on http://localhost:5000")
     print("Press Ctrl+C to stop\n")
     
-    # Pre-load Whisper model
-    load_whisper_model()
-    
+    # Pre-load Whisper model (optional)
+    if whisper is not None:
+        try:
+            load_whisper_model()
+        except Exception as e:
+            print(f"Whisper preload skipped: {e}")
+    else:
+        print("Whisper not installed; running in UI-only mode (no transcription).")
+
     socketio.run(app, host='0.0.0.0', port=5000, debug=True, allow_unsafe_werkzeug=True)
 

@@ -28,9 +28,27 @@
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color: var(--text-primary);
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: radial-gradient(1200px 600px at 20% 10%, rgba(129, 140, 248, 0.55), transparent 60%),
+                radial-gradient(900px 500px at 80% 0%, rgba(118, 75, 162, 0.35), transparent 55%),
+                linear-gradient(180deg, #0b1020 0%, #3b2a63 100%);
     min-height: 100vh;
     line-height: 1.6;
+}
+
+/* Accessibility + user preferences */
+:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.35);
+    outline-offset: 3px;
+    border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 /* ============================================
@@ -105,22 +123,24 @@ body {
 }
 
 .language-card {
-    background: var(--bg-secondary);
-    border: 2px solid var(--border);
-    border-radius: 1rem;
-    padding: 2rem;
+    background: rgba(249, 250, 251, 0.7);
+    border: 1px solid rgba(229, 231, 235, 0.9);
+    border-radius: 1.1rem;
+    padding: 1.75rem;
     text-decoration: none;
     color: var(--text-primary);
-    transition: all 0.3s ease;
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background 220ms ease;
     display: flex;
     flex-direction: column;
     cursor: pointer;
+    backdrop-filter: blur(10px);
 }
 
 .language-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     box-shadow: var(--shadow-lg);
-    border-color: var(--primary);
+    border-color: rgba(79, 70, 229, 0.45);
+    background: rgba(255, 255, 255, 0.85);
 }
 
 .card-content {
@@ -212,7 +232,10 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
+    position: sticky;
+    top: 1rem;
+    z-index: 50;
     background: white;
     padding: 1rem 1.5rem;
     border-radius: 1rem;
@@ -467,8 +490,10 @@ body {
 }
 
 .pane-content {
-    padding: 1.5rem;
-    min-height: 100px;
+    padding: 1.25rem 1.5rem;
+    min-height: 120px;
+    max-height: 240px;
+    overflow: auto;
 }
 
 .placeholder {
@@ -547,3 +572,16 @@ body {
     to { transform: rotate(360deg); }
 }
 
+
+
+@media (max-width: 640px) {
+  .intro-page { padding: 1.25rem; }
+  .intro-header h1 { font-size: 2.2rem; }
+  .language-selection { padding: 1.5rem; border-radius: 1.25rem; }
+  .interpreter-container { padding: 1rem; }
+  .recording-section { padding: 2rem 1.5rem; }
+  .visualizer { width: 240px; height: 240px; }
+  .circle-1 { width: 160px; height: 160px; }
+  .circle-2 { width: 200px; height: 200px; }
+  .circle-3 { width: 240px; height: 240px; }
+}
